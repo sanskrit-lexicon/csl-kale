@@ -12,6 +12,11 @@ error_reporting(E_ALL & ~E_NOTICE );
 */
  $sfx = "png";
  $dir = "../png/";
+// Labels may use entities and <span class="...">; any other markup is shown as text.
+function safe_label($word) {
+    $word = htmlspecialchars($word, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    return preg_replace('~&lt;(span class="[a-z]+"|/span)&gt;~','<$1>',$word);
+}
 function output_item ($dir,$sfx,$filename,$word,$pagenum,$disppage) {
     $outfile=$dir . $filename . "." . $sfx;
     $ref = "serveimg.php?file=$outfile";
@@ -55,6 +60,7 @@ function output_item ($dir,$sfx,$filename,$word,$pagenum,$disppage) {
      }else if (($pagenum > 550) && ($pagenum <= 706)) {
       $disppage = $pagenum - 550;
      }
+     $word = safe_label($word);
      output_item($dir,$sfx,$reffile,$word,$pagenum,$disppage);
     }
    }
