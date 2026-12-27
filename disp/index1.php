@@ -12,6 +12,11 @@ error_reporting(E_ALL & ~E_NOTICE );
 */
  $sfx = "png";
  $dir = "../png/";
+// Labels may use entities and <span class="...">; any other markup is shown as text.
+function safe_label($word) {
+    $word = htmlspecialchars($word, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    return preg_replace('~&lt;(span class="[a-z]+"|/span)&gt;~','<$1>',$word);
+}
 function output_item ($dir,$sfx,$filename,$word,$pagenum,$disppage) {
     $outfile=$dir . $filename . "." . $sfx;
     $ref = "serveimg.php?file=$outfile";
@@ -27,9 +32,13 @@ function output_item ($dir,$sfx,$filename,$word,$pagenum,$disppage) {
 ?>
 <p>
 <?php
- $filename=$_GET['file'];
-// echo "<p>file=" . $filename . "</p>\n";
- $file=fopen($filename,"r") or exit("index1: Unable to open file $filename");
+ // Only the lists in files1/ may be read; index.php makes these names.
+ $filename = isset($_GET['file']) ? $_GET['file'] : '';
+ if (!is_string($filename) || !preg_match('|^files1/kale[0-9A-Z]{2}[.]txt$|D',$filename)
+     || !file_exists($filename)) {
+  exit("index1: unknown list");
+ }
+ $file=fopen($filename,"r") or exit("index1: unable to open the list");
  $n = 0;
  $m = 9999; // make smaller for testing
  $pattern='/^(kale_Page_)([0-9]+)([ ]+)(.*?)$/';
@@ -51,6 +60,7 @@ function output_item ($dir,$sfx,$filename,$word,$pagenum,$disppage) {
      }else if (($pagenum > 550) && ($pagenum <= 706)) {
       $disppage = $pagenum - 550;
      }
+     $word = safe_label($word);
      output_item($dir,$sfx,$reffile,$word,$pagenum,$disppage);
     }
    }
