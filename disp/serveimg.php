@@ -1,7 +1,14 @@
 <?php
 // serveimg for Kale
 // 11-08-2019 ejf
-$filename = $_GET['file'];
+// The answer is shown inside index.php; do not let a browser guess its type.
+header('Content-Type: text/html; charset=UTF-8');
+header('X-Content-Type-Options: nosniff');
+$filename = isset($_GET['file']) ? $_GET['file'] : '';
+if (!is_string($filename) || !preg_match('|^[.][.]/png/kale_Page_[0-9]{3}[.]png$|D',$filename)) {
+ http_response_code(400);
+ exit("serveimg: unknown page");
+}
 //$target = $_GET['target'];
 /*
      $pagein=$_GET['page'];
