@@ -13,7 +13,7 @@ error_reporting(E_ALL & ~E_NOTICE );
     <script type="text/javascript" src="main.js"> </script>
 <?php
  if (isset($_GET['pageua'])) {
-  $pageua = $_GET['pageua']; // unadjusted page number
+  $pageua = (int)$_GET['pageua']; // unadjusted page number
   $page = $pageua + 14; // adjusted page number
   if ($page < 100) {
    $page = '0' . $page;
